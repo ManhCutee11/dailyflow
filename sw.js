@@ -1,7 +1,10 @@
 /* ==========================================================================
-   DailyFlow Service Worker (PWA Offline Shell Cache)
+   DailyFlow Service Worker (Network-First + Offline Fallback)
+   - Có mạng: luôn tải bản mới nhất từ server rồi cập nhật cache ngầm
+     (không cần đổi tên cache mỗi lần cập nhật code, không bị kẹt giao diện cũ).
+   - Mất mạng: tự động lấy từ cache để app vẫn mở và chạy bình thường.
    ========================================================================== */
-const CACHE_NAME = "dailyflow-shell-v4";
+const CACHE_NAME = "dailyflow-shell-v5-netfirst";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -38,7 +41,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Không cache các yêu cầu API của Firebase / Firestore để đồng bộ thời gian thực luôn chính xác
+  // Không can thiệp vào API Firebase / Firestore
   if (
     url.hostname.includes("firestore.googleapis.com") ||
     url.hostname.includes("firebase") ||
@@ -50,20 +53,16 @@ self.addEventListener("fetch", (event) => {
   // Chỉ cache tài nguyên cùng origin (giao diện DailyFlow)
   if (url.origin !== self.location.origin) return;
 
+  // Network-First: luôn ưu tiên tải bản mới nhất khi có mạng, lỗi mạng mới dùng cache
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      // Trả cache ngay để mở app tức thì, đồng thời cập nhật ngầm từ mạng
-      return cached || networkFetch;
-    })
+    fetch(req, { cache: "no-cache" })
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
