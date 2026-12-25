@@ -1,7 +1,7 @@
 /* ==========================================================================
    DailyFlow Service Worker (PWA Offline Shell Cache)
    ========================================================================== */
-const CACHE_NAME = "dailyflow-shell-v1";
+const CACHE_NAME = "dailyflow-shell-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

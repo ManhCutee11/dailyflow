@@ -88,6 +88,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.48;
+  overflow-x: hidden;
   transition: background-color 0.25s ease, color 0.25s ease;
   -webkit-font-smoothing: antialiased;
 }
@@ -1544,6 +1545,10 @@ select:focus {
   border-color: rgba(129, 140, 248, 0.3);
 }
 
+.view-tab .label-mobile {
+  display: none;
+}
+
 .mobile-only-hint {
   display: none;
 }
@@ -1948,6 +1953,130 @@ select:focus {
     grid-template-columns: repeat(7, minmax(74px, 1fr));
     overflow-x: auto;
     padding-bottom: 4px;
+  }
+
+  /* Planner Controls & View Switcher cân đối trên Mobile */
+  .planner-header {
+    align-items: stretch;
+  }
+
+  .planner-controls {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .view-switcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .view-tab {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.82rem;
+    padding: 8px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .view-tab .label-desktop {
+    display: none;
+  }
+
+  .view-tab .label-mobile {
+    display: inline;
+  }
+
+  .week-nav {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .week-nav .btn {
+    padding: 7px 6px;
+    font-size: 0.74rem;
+  }
+
+  /* Timeline Mobile: tách 2 tầng để tiêu đề không bao giờ bị bóp dọc */
+  .timeline-slot {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+    align-items: start;
+  }
+
+  .timeline-hour {
+    font-size: 0.82rem;
+    padding-top: 2px;
+  }
+
+  .timeline-task-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .timeline-task-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .timeline-task-text {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .timeline-task-item .item-meta {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    padding-left: 29px;
+  }
+
+  .timeline-task-item .item-meta .delete-btn {
+    margin-left: auto;
+  }
+
+  /* Đảm bảo chip chưa xếp giờ và thẻ tuần không bị ép chữ */
+  .unscheduled-chip-card {
+    max-width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .week-task-title,
+  .item-label {
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .heatmap-grid {
+    gap: 5px;
+  }
+
+  .heat-box {
+    font-size: 0.66rem;
+    border-radius: 8px;
   }
 
   /* Bottom Sheet bám đáy trên điện thoại */
