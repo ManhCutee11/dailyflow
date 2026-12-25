@@ -1437,6 +1437,33 @@
       showToast(`🔔 Hoàn thành phiên ${modeInfo ? modeInfo.label : "Pomodoro"}!`);
     },
 
+    toggleFullscreen(forceState) {
+      const card = document.getElementById("card-pomodoro");
+      const btn = document.getElementById("timer-fullscreen-btn");
+      if (!card || !btn) return;
+
+      const shouldOpen =
+        typeof forceState === "boolean"
+          ? forceState
+          : !card.classList.contains("is-fullscreen");
+
+      card.classList.toggle("is-fullscreen", shouldOpen);
+      document.body.classList.toggle("pomodoro-focus-mode", shouldOpen);
+      btn.setAttribute(
+        "aria-label",
+        shouldOpen ? "Thoát chế độ toàn màn hình" : "Mở chế độ tập trung toàn màn hình"
+      );
+      btn.title = shouldOpen ? "Thu nhỏ (Esc)" : "Toàn màn hình tập trung";
+
+      if (shouldOpen) {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    },
+
     render() {
       const display = document.getElementById("timer-display");
       const subtext = document.getElementById("timer-subtext");
@@ -2424,6 +2451,15 @@
       if (e.key === "Escape") {
         document.getElementById("sync-modal").hidden = true;
         TouchScheduleSheet.close();
+        PomodoroTimer.toggleFullscreen(false);
+      }
+    });
+
+    // Đồng bộ trạng thái khi người dùng tự thoát fullscreen của trình duyệt (nút Esc / vuốt)
+    document.addEventListener("fullscreenchange", () => {
+      const card = document.getElementById("card-pomodoro");
+      if (!document.fullscreenElement && card?.classList.contains("is-fullscreen")) {
+        PomodoroTimer.toggleFullscreen(false);
       }
     });
 
@@ -2598,6 +2634,10 @@
 
     document.getElementById("timer-reset").addEventListener("click", () => {
       PomodoroTimer.reset();
+    });
+
+    document.getElementById("timer-fullscreen-btn").addEventListener("click", () => {
+      PomodoroTimer.toggleFullscreen();
     });
 
     document.getElementById("timer-test-bell").addEventListener("click", () => {
