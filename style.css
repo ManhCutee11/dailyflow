@@ -886,6 +886,149 @@ select:focus {
   justify-content: flex-end;
 }
 
+.btn-fullscreen-toggle {
+  padding: 5px 8px;
+  border-radius: 9px;
+  font-size: 0.76rem;
+  gap: 5px;
+}
+
+.btn-fullscreen-toggle .icon-compress,
+.btn-fullscreen-toggle .fs-label {
+  display: none;
+}
+
+/* ==========================================================================
+   Pomodoro Fullscreen Focus Mode (Desktop & Mobile)
+   ========================================================================== */
+body.pomodoro-focus-mode {
+  overflow: hidden !important;
+}
+
+body.pomodoro-focus-mode .mobile-bottom-nav {
+  display: none !important;
+}
+
+.card-pomodoro.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  border-radius: 0;
+  border: none;
+  background: var(--bg);
+  padding: clamp(20px, 4vw, 40px) clamp(18px, 4vw, 48px) calc(28px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow-y: auto;
+  animation: fadeIn 0.2s ease;
+}
+
+.card-pomodoro.is-fullscreen .card-head {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) clamp(16px, 4vw, 36px) 12px;
+  align-items: center;
+  background: transparent;
+  z-index: 2;
+}
+
+.card-pomodoro.is-fullscreen .btn-fullscreen-toggle {
+  padding: 8px 13px;
+  background: var(--surface);
+  border-color: var(--border);
+  font-size: 0.82rem;
+}
+
+.card-pomodoro.is-fullscreen .btn-fullscreen-toggle .icon-expand {
+  display: none;
+}
+
+.card-pomodoro.is-fullscreen .btn-fullscreen-toggle .icon-compress,
+.card-pomodoro.is-fullscreen .btn-fullscreen-toggle .fs-label {
+  display: inline;
+}
+
+.card-pomodoro.is-fullscreen .timer-modes {
+  width: 100%;
+  max-width: 460px;
+  margin: 48px 0 28px;
+  gap: 8px;
+}
+
+.card-pomodoro.is-fullscreen .mode-btn {
+  padding: 10px 8px;
+  font-size: 0.86rem;
+}
+
+.card-pomodoro.is-fullscreen .pomo-body {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.card-pomodoro.is-fullscreen .timer-ring-wrap {
+  width: min(320px, 74vw);
+  height: min(320px, 74vw);
+}
+
+.card-pomodoro.is-fullscreen .timer-display {
+  font-size: clamp(3.3rem, 11vw, 4.6rem);
+}
+
+.card-pomodoro.is-fullscreen .timer-subtext {
+  font-size: 0.92rem;
+  margin-top: 8px;
+}
+
+.card-pomodoro.is-fullscreen .pomo-side-controls {
+  width: 100%;
+  gap: 16px;
+}
+
+.card-pomodoro.is-fullscreen .timer-controls {
+  justify-content: center;
+  gap: 10px;
+}
+
+.card-pomodoro.is-fullscreen .timer-controls .btn {
+  padding: 12px 22px;
+  font-size: 0.96rem;
+}
+
+.card-pomodoro.is-fullscreen .custom-timer-form {
+  justify-content: center;
+  font-size: 0.86rem;
+  padding-top: 16px;
+}
+
+@media (max-width: 768px) {
+  .card-pomodoro.is-fullscreen .card-head .eyebrow {
+    display: none;
+  }
+
+  .card-pomodoro.is-fullscreen .card-title {
+    font-size: 1rem;
+  }
+
+  .card-pomodoro.is-fullscreen .timer-modes {
+    margin-top: 56px;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .card-pomodoro.is-fullscreen .badge-count,
+  .card-pomodoro.is-fullscreen .timer-badge {
+    display: none;
+  }
+}
+
 .timer-badge {
   font-size: 0.73rem;
   font-weight: 700;
