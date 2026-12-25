@@ -173,7 +173,7 @@
         <!-- Right Column (40%): Stacked Pomodoro + Quick To-do -->
         <div class="right-column-stack">
           <!-- Pomodoro Timer -->
-          <section class="card card-pomodoro" data-mobile-panel="focus">
+          <section class="card card-pomodoro" id="card-pomodoro" data-mobile-panel="focus">
             <div class="card-head compact-head">
               <div>
                 <span class="eyebrow">Tập trung sâu</span>
@@ -182,6 +182,17 @@
               <div class="pomo-head-right">
                 <span class="badge-count" id="pomo-sessions-badge">0 phiên</span>
                 <span class="timer-badge" id="timer-mode-badge">Tập trung 25p</span>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-fullscreen-toggle"
+                  id="timer-fullscreen-btn"
+                  aria-label="Mở chế độ tập trung toàn màn hình"
+                  title="Toàn màn hình tập trung"
+                >
+                  <svg class="icon-expand" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  <svg class="icon-compress" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  <span class="fs-label">Thu nhỏ</span>
+                </button>
               </div>
             </div>
 
