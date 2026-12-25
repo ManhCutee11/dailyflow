@@ -1,0 +1,20 @@
+{
+  "name": "DailyFlow — Quản lý thời gian & Kỷ luật mỗi ngày",
+  "short_name": "DailyFlow",
+  "description": "Ứng dụng quản lý thời gian cá nhân, MITs, thói quen theo thứ, Pomodoro và Lịch tuần đồng bộ thời gian thực.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DailyFlow" />
+  <title>DailyFlow — Quản lý thời gian & Kỷ luật mỗi ngày</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-mobile-tab="today">
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-row">
+            <h1 class="brand-title">DailyFlow</h1>
+            <span class="day-mode-chip" id="day-mode-chip">Lịch hôm nay</span>
+          </div>
+          <p class="brand-subtitle" id="current-date-label">Đang tải ngày...</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Cloud Sync Button + Live Status Pill -->
+        <button type="button" class="btn btn-sync" id="sync-btn" title="Đồng bộ dữ liệu thời gian thực giữa máy tính và điện thoại">
+          <span class="sync-dot offline" id="sync-dot" aria-hidden="true"></span>
+          <span class="sync-btn-label" id="sync-status-label">Chế độ Offline</span>
+        </button>
+
+        <!-- Notifications Toggle Button -->
+        <button type="button" class="btn btn-ghost btn-notify" id="notify-toggle-btn" title="Bật / Tắt thông báo nhắc lịch và hết giờ Pomodoro">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notify-label" id="notify-label">Thông báo</span>
+        </button>
+
+        <div class="streak-pill" title="Chuỗi ngày liên tiếp hoàn thành 100% thói quen bắt buộc">
+          <span class="streak-fire" aria-hidden="true">🔥</span>
+          <span id="streak-count">0</span>
+          <span class="streak-text">ngày liên tiếp</span>
+        </div>
+
+        <button type="button" class="btn btn-ghost desktop-compact" id="export-btn" title="Xuất dữ liệu sao lưu (.json)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-xs">Export</span>
+        </button>
+
+        <label class="btn btn-ghost import-label desktop-compact" title="Nhập dữ liệu từ file (.json)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="hide-xs">Import</span>
+          <input type="file" id="import-input" accept="application/json,.json" hidden />
+        </label>
+
+        <button type="button" class="btn btn-icon" id="theme-toggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ Sáng / Tối">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Daily Progress Summary Card -->
+    <section class="card progress-card" data-mobile-panel="today" aria-label="Tiến độ Daily Non-Negotiables hôm nay">
+      <div class="progress-header">
+        <div>
+          <span class="eyebrow">Daily Non-Negotiables</span>
+          <h2 class="progress-title" id="progress-status-text">Giữ nhịp kỷ luật — học sâu &amp; tập đều</h2>
+        </div>
+        <div class="progress-stats">
+          <span class="progress-sub" id="progress-detail-text">0/0 mục hoàn thành</span>
+          <span class="progress-percent" id="daily-progress-percent">0%</span>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="daily-progress-track">
+        <div class="progress-fill" id="daily-progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- 2-Tier Bento Grid Workspace -->
+    <main class="bento-layout">
+      <!-- TIER 1: 2 Equal-Height Columns (60% Left / 40% Right) -->
+      <div class="bento-tier-1">
+        <!-- Left Column (60%): MITs + Daily Habits + 7-Day Heatmap -->
+        <section class="card card-non-negotiables" data-mobile-panel="today">
+          <div class="card-head compact-head">
+            <div>
+              <span class="eyebrow">Yêu cầu bắt buộc mỗi ngày</span>
+              <h2 class="card-title">MITs &amp; Thói quen theo thứ</h2>
+            </div>
+            <span class="badge-count" id="mit-counter">0/3 MITs</span>
+          </div>
+
+          <!-- MITs -->
+          <div class="subsection">
+            <div class="subsection-head">
+              <h3 class="subsection-title">3 Nhiệm vụ quan trọng nhất (MITs)</h3>
+              <span class="subsection-hint">Tối đa 3 việc</span>
+            </div>
+
+            <form class="mit-form" id="mit-form">
+              <input type="text" id="mit-input" placeholder="Thêm MIT mới (tối đa 3)..." maxlength="110" />
+              <div class="mit-form-row">
+                <select id="mit-category" aria-label="Nhãn MIT">
+                  <option value="study">Học tập</option>
+                  <option value="english">Tiếng Anh</option>
+                  <option value="exam">IELTS/VACT</option>
+                  <option value="workout">Tập luyện</option>
+                  <option value="personal">Cá nhân</option>
+                </select>
+                <select id="mit-priority" aria-label="Ưu tiên MIT">
+                  <option value="high">Ưu tiên: Cao</option>
+                  <option value="medium">Ưu tiên: Trung bình</option>
+                  <option value="low">Ưu tiên: Thấp</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Thêm</button>
+              </div>
+            </form>
+
+            <ul class="item-list" id="mit-list"></ul>
+          </div>
+
+          <!-- Daily Habits -->
+          <div class="subsection">
+            <div class="subsection-head">
+              <h3 class="subsection-title">Thói quen bắt buộc (Daily Habits)</h3>
+              <span class="badge-count" id="habit-counter">0/0</span>
+            </div>
+
+            <form class="inline-form" id="habit-form">
+              <input type="text" id="habit-input" placeholder="Thêm thói quen hằng ngày..." maxlength="100" />
+              <button type="submit" class="btn btn-primary">Thêm</button>
+            </form>
+
+            <ul class="item-list" id="habit-list"></ul>
+          </div>
+
+          <!-- 7-Day Mini Heatmap -->
+          <div class="subsection heatmap-section">
+            <div class="heatmap-head">
+              <h3 class="subsection-title">Lịch sử hoàn thành 7 ngày gần nhất</h3>
+              <div class="heatmap-scale" aria-hidden="true">
+                <span>0%</span>
+                <i class="scale-dot" data-level="0"></i>
+                <i class="scale-dot" data-level="1"></i>
+                <i class="scale-dot" data-level="2"></i>
+                <i class="scale-dot" data-level="3"></i>
+                <i class="scale-dot" data-level="4"></i>
+                <span>100%</span>
+              </div>
+            </div>
+            <div class="heatmap-grid" id="heatmap-grid" aria-label="Biểu đồ lưới nhiệt 7 ngày"></div>
+          </div>
+        </section>
+
+        <!-- Right Column (40%): Stacked Pomodoro + Quick To-do -->
+        <div class="right-column-stack">
+          <!-- Pomodoro Timer -->
+          <section class="card card-pomodoro" data-mobile-panel="focus">
+            <div class="card-head compact-head">
+              <div>
+                <span class="eyebrow">Tập trung sâu</span>
+                <h2 class="card-title">Pomodoro Timer</h2>
+              </div>
+              <div class="pomo-head-right">
+                <span class="badge-count" id="pomo-sessions-badge">0 phiên</span>
+                <span class="timer-badge" id="timer-mode-badge">Tập trung 25p</span>
+              </div>
+            </div>
+
+            <div class="timer-modes" role="tablist" aria-label="Chế độ Pomodoro">
+              <button type="button" class="mode-btn active" data-mode="focus25" data-minutes="25">25p</button>
+              <button type="button" class="mode-btn" data-mode="focus50" data-minutes="50">Giải đề 50p</button>
+              <button type="button" class="mode-btn" data-mode="short5" data-minutes="5">Nghỉ 5p</button>
+              <button type="button" class="mode-btn" data-mode="long15" data-minutes="15">Nghỉ 15p</button>
+            </div>
+
+            <div class="pomo-body">
+              <div class="timer-ring-wrap">
+                <svg class="timer-ring" viewBox="0 0 220 220" aria-hidden="true">
+                  <circle class="timer-ring-bg" cx="110" cy="110" r="96"></circle>
+                  <circle class="timer-ring-progress" id="timer-ring-progress" cx="110" cy="110" r="96"></circle>
+                </svg>
+                <div class="timer-center">
+                  <div class="timer-display" id="timer-display">25:00</div>
+                  <div class="timer-subtext" id="timer-subtext">Sẵn sàng</div>
+                </div>
+              </div>
+
+              <div class="pomo-side-controls">
+                <div class="timer-controls">
+                  <button type="button" class="btn btn-primary" id="timer-start-pause">Bắt đầu</button>
+                  <button type="button" class="btn btn-ghost" id="timer-reset">Đặt lại</button>
+                  <button type="button" class="btn btn-ghost btn-bell" id="timer-test-bell" title="Nghe thử chuông báo">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  </button>
+                </div>
+
+                <form class="custom-timer-form" id="custom-timer-form">
+                  <label for="custom-minutes">Tùy chỉnh (p):</label>
+                  <input type="number" id="custom-minutes" min="1" max="180" value="25" />
+                  <button type="submit" class="btn btn-ghost btn-sm">Đặt</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick To-do -->
+          <section class="card card-todos" data-mobile-panel="todos">
+            <div class="card-head compact-head">
+              <div>
+                <span class="eyebrow">Kéo thả hoặc chạm 📅 để xếp lịch</span>
+                <h2 class="card-title">Quick To-do</h2>
+              </div>
+              <span class="badge-count" id="todo-counter">0 việc</span>
+            </div>
+
+            <form class="todo-form" id="todo-form">
+              <input type="text" id="todo-input" placeholder="Thêm việc cần làm..." maxlength="110" />
+              <div class="todo-form-grid">
+                <select id="todo-category" aria-label="Phân loại công việc">
+                  <option value="study">Học tập</option>
+                  <option value="exam">IELTS/VACT</option>
+                  <option value="workout">Tập luyện</option>
+                  <option value="personal">Cá nhân</option>
+                </select>
+                <select id="todo-priority" aria-label="Mức độ ưu tiên">
+                  <option value="high">Cao</option>
+                  <option value="medium" selected>Trung bình</option>
+                  <option value="low">Thấp</option>
+                </select>
+                <select id="todo-timeblock" aria-label="Khung giờ">
+                  <option value="">Giờ (tùy chọn)</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Thêm</button>
+              </div>
+            </form>
+
+            <!-- Category Filter Chips -->
+            <div class="filter-bar" id="todo-filter-bar" role="tablist" aria-label="Lọc theo phân loại">
+              <button type="button" class="filter-chip active" data-filter="all">Tất cả</button>
+              <button type="button" class="filter-chip" data-filter="study">Học tập</button>
+              <button type="button" class="filter-chip" data-filter="exam">IELTS/VACT</button>
+              <button type="button" class="filter-chip" data-filter="workout">Tập luyện</button>
+              <button type="button" class="filter-chip" data-filter="personal">Cá nhân</button>
+            </div>
+
+            <div class="todo-scroll-wrap">
+              <ul class="item-list" id="todo-list"></ul>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TIER 2: Full-Width Weekly Planner & Daily Timeline -->
+      <section class="card card-planner" data-mobile-panel="week" aria-label="Lịch trình Tuần và Time-blocking">
+        <div class="planner-header">
+          <div class="planner-title-group">
+            <span class="eyebrow">Lập kế hoạch &amp; Time-blocking</span>
+            <div class="planner-title-row">
+              <h2 class="card-title">Lịch trình Tuần &amp; Ngày</h2>
+              <span class="badge-count" id="planner-range-label">Tuần này</span>
+            </div>
+          </div>
+
+          <div class="planner-controls">
+            <div class="view-switcher" role="tablist" aria-label="Chế độ xem lịch">
+              <button type="button" class="view-tab active" id="view-tab-week" data-view="week" role="tab" aria-selected="true">
+                Xem theo Tuần
+              </button>
+              <button type="button" class="view-tab" id="view-tab-day" data-view="day" role="tab" aria-selected="false">
+                Chi tiết Ngày (06:00 – 23:00)
+              </button>
+            </div>
+
+            <div class="week-nav">
+              <button type="button" class="btn btn-ghost btn-sm" id="week-prev-btn">← Tuần trước</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="week-today-btn">Tuần này</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="week-next-btn">Tuần sau →</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="planner-hint desktop-only-hint">
+          💡 Kéo biểu tượng <strong>⋮⋮</strong> từ <strong>Quick To-do</strong> thả vào bất kỳ ngày hoặc khung giờ nào, hoặc kéo giữa các ngày để dời lịch tức thì.
+        </p>
+        <p class="planner-hint mobile-only-hint">
+          👆 Vuốt ngang giữa các ngày Thứ 2 – Chủ Nhật, hoặc chạm <strong>📅</strong> trên từng việc để chuyển ngày / khung giờ nhanh.
+        </p>
+
+        <!-- Weekly Planner View (7 Columns Mon -> Sun) -->
+        <div class="weekly-view" id="weekly-view">
+          <div class="week-grid" id="week-grid"></div>
+        </div>
+
+        <!-- Daily Timeline View (06:00 -> 23:00) -->
+        <div class="daily-view" id="daily-view" hidden>
+          <div class="day-picker-bar" id="day-picker-bar" role="tablist" aria-label="Chọn ngày trong tuần"></div>
+
+          <div class="daily-unscheduled" id="daily-unscheduled-zone" data-drop-hour="">
+            <div class="daily-unscheduled-head">
+              <span class="subsection-title">Việc trong ngày chưa gán khung giờ</span>
+              <span class="subsection-hint">Kéo hoặc chạm 📅 để gán khung giờ chi tiết</span>
+            </div>
+            <div class="daily-unscheduled-list" id="daily-unscheduled-list"></div>
+          </div>
+
+          <div class="timeline-list" id="timeline-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (4 Tabs) -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Điều hướng chính trên điện thoại">
+    <button type="button" class="mobile-nav-btn active" data-tab="today">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>Hôm nay</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="focus">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Tập trung</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="todos">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span>Việc cần làm</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="week">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Lịch tuần</span>
+    </button>
+  </nav>
+
+  <!-- Cloud Sync Modal -->
+  <div class="modal-backdrop" id="sync-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Firebase Firestore Real-time</span>
+          <h3 class="modal-title" id="sync-modal-title">Đồng bộ đám mây (Cloud Sync)</h3>
+        </div>
+        <button type="button" class="delete-btn modal-close" data-close-modal="sync-modal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="sync-status-box" id="sync-modal-status-box">
+        <span class="sync-dot offline" id="sync-modal-dot"></span>
+        <span id="sync-modal-status-text">Chế độ Offline — đang lưu cục bộ trên thiết bị này.</span>
+      </div>
+
+      <div class="sync-warning-box" id="sync-config-warning" hidden>
+        Chưa phát hiện khóa cấu hình trong <code>firebase-config.js</code>. Bạn vẫn có thể tạo trước Mã đồng bộ cá nhân; sau khi dán <code>firebaseConfig</code> vào file, hệ thống sẽ tự động đồng bộ hai chiều.
+      </div>
+
+      <form class="sync-form" id="sync-form">
+        <label class="field-label" for="sync-id-input">Mã đồng bộ cá nhân (Sync ID)</label>
+        <div class="sync-input-row">
+          <input
+            type="text"
+            id="sync-id-input"
+            placeholder="Ví dụ: DF-8K2P-9X4M hoặc mã bí mật riêng"
+            maxlength="48"
+            autocomplete="off"
+          />
+          <button type="button" class="btn btn-ghost btn-sm" id="sync-generate-btn" title="Tạo mã bí mật ngẫu nhiên">Tạo mã</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="sync-copy-btn" title="Sao chép mã">Chép</button>
+        </div>
+        <p class="field-hint">
+          Nhập cùng một <strong>Sync ID</strong> trên cả máy tính và điện thoại để đồng bộ tự động mọi MITs, Thói quen, Quick To-do, Lịch tuần, Streak &amp; Pomodoro.
+        </p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="sync-disconnect-btn" hidden>Ngắt kết nối</button>
+          <button type="submit" class="btn btn-primary" id="sync-connect-btn">Kết nối &amp; Đồng bộ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Touch-Friendly Quick Schedule Sheet (Mobile & Desktop quick move) -->
+  <div class="modal-backdrop sheet-backdrop" id="schedule-sheet" hidden>
+    <div class="modal-dialog bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="schedule-sheet-title">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Chuyển nhanh tác vụ</span>
+          <h3 class="modal-title" id="schedule-sheet-title">Xếp lịch &amp; Đổi thứ tự</h3>
+        </div>
+        <button type="button" class="delete-btn modal-close" data-close-modal="schedule-sheet" aria-label="Đóng">✕</button>
+      </div>
+
+      <p class="sheet-task-preview" id="sheet-task-preview"></p>
+
+      <div class="sheet-section">
+        <span class="field-label">Chọn ngày trong tuần</span>
+        <div class="sheet-days-grid" id="sheet-days-grid"></div>
+      </div>
+
+      <div class="sheet-section">
+        <label class="field-label" for="sheet-hour-select">Khung giờ (06:00 – 23:00)</label>
+        <select id="sheet-hour-select">
+          <option value="">Cả ngày (không cố định giờ)</option>
+        </select>
+      </div>
+
+      <div class="sheet-section">
+        <span class="field-label">Sắp xếp thứ tự ưu tiên</span>
+        <div class="sheet-order-row">
+          <button type="button" class="btn btn-ghost" id="sheet-move-up">↑ Đưa lên trên</button>
+          <button type="button" class="btn btn-ghost" id="sheet-move-down">↓ Đưa xuống dưới</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="sheet-unschedule-btn">Gỡ khỏi lịch</button>
+        <button type="button" class="btn btn-primary" id="sheet-save-btn">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Firebase Firestore Compat SDK (CDN — hoạt động thuần Vanilla JS không cần build tool) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
