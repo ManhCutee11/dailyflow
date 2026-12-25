@@ -616,11 +616,44 @@ select:focus {
 }
 
 .item-checkbox {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--accent);
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
   cursor: pointer;
   flex-shrink: 0;
+  display: inline-grid;
+  place-content: center;
+  margin: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.item-checkbox::before {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(-45deg) scale(0);
+  margin-top: -2px;
+  transition: transform 0.14s ease;
+}
+
+.item-checkbox:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.item-checkbox:checked::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+.item-checkbox:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .item-label-wrap {
@@ -1246,7 +1279,11 @@ select:focus {
 .week-task-top {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
+}
+
+.week-task-top .item-checkbox {
+  margin-top: 1px;
 }
 
 .week-task-title {
@@ -1923,20 +1960,66 @@ select:focus {
     display: block;
   }
 
-  /* Lịch tuần vuốt ngang mượt mà với scroll-snap */
+  /* Lịch tuần vuốt ngang từng ngày trọn vẹn, không cắt chữ hai bên & không giãn khoảng trống thừa */
   .week-grid {
     display: flex;
+    align-items: flex-start;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     gap: 12px;
-    padding: 2px 4px 10px;
+    padding: 2px 2px 12px;
   }
 
   .week-col {
-    flex: 0 0 85%;
+    flex: 0 0 100%;
     scroll-snap-align: center;
-    min-height: 360px;
+    min-height: 180px;
+    padding: 14px;
+  }
+
+  .week-col.is-today {
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+
+  .week-empty-drop {
+    min-height: 96px;
+    padding: 18px 10px;
+    border-color: var(--border);
+  }
+
+  .week-task-card {
+    padding: 10px 11px;
+    gap: 8px;
+  }
+
+  .week-task-title {
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+
+  .week-task-bottom .item-meta {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .week-task-bottom .quick-move-btn,
+  .week-task-bottom .delete-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    font-size: 0.82rem;
+  }
+
+  .week-task-bottom .quick-move-btn {
+    background: var(--accent-soft);
+    border-color: rgba(129, 140, 248, 0.35);
+    color: var(--accent);
   }
 
   .mit-form-row,
@@ -2001,8 +2084,12 @@ select:focus {
   }
 
   .week-nav .btn {
+    min-height: 34px;
     padding: 7px 6px;
     font-size: 0.74rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   /* Timeline Mobile: tách 2 tầng để tiêu đề không bao giờ bị bóp dọc */
