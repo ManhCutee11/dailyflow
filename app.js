@@ -2377,7 +2377,16 @@
       "serviceWorker" in navigator &&
       (window.location.protocol === "https:" || window.location.protocol === "http:")
     ) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      let reloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker
+        .register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
     }
   }
 
@@ -2636,7 +2645,7 @@
       PomodoroTimer.reset();
     });
 
-    document.getElementById("timer-fullscreen-btn").addEventListener("click", () => {
+    document.getElementById("timer-fullscreen-btn")?.addEventListener("click", () => {
       PomodoroTimer.toggleFullscreen();
     });
 
