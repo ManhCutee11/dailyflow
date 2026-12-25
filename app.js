@@ -2050,6 +2050,16 @@
         picker.appendChild(btn);
       });
 
+      // Tự cuộn thanh chọn ngày tới đúng ngày đang xem (đặc biệt tiện trên Mobile)
+      requestAnimationFrame(() => {
+        const activePill = picker.querySelector(".day-pill-btn.active");
+        if (activePill) {
+          const targetLeft =
+            activePill.offsetLeft - (picker.clientWidth - activePill.offsetWidth) / 2;
+          picker.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+        }
+      });
+
       const oldZone = document.getElementById("daily-unscheduled-zone");
       const unscheduledZone = oldZone.cloneNode(false);
       oldZone.parentNode.replaceChild(unscheduledZone, oldZone);
